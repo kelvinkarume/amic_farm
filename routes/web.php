@@ -1,0 +1,102 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProfileController;
+
+// ------------------------
+// Admin Controllers
+// ------------------------
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\VaccinationController as AdminVaccinationController;
+use App\Http\Controllers\Admin\SalesController;
+
+// ------------------------
+// User Controllers
+// ------------------------
+use App\Http\Controllers\User\OrderController as UserOrderController;
+use App\Http\Controllers\User\ProductController as UserProductController;
+
+// ------------------------
+// Auth Controllers
+// ------------------------
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+
+// ------------------------
+// LANDING PAGE & AUTH ROUTES
+// ------------------------
+Route::get('/', function () {
+    return view('landing'); // Landing page
+})->name('landing');
+
+Route::get('/login', [AuthenticatedSessionController::class, 'create'])
+    ->middleware('guest')
+    ->name('login');
+
+Route::get('/register', [RegisteredUserController::class, 'create'])
+    ->middleware('guest')
+    ->name('register');
+
+// ------------------------
+// CUSTOMER ROUTES
+// ------------------------
+Route::prefix('user')
+    ->middleware(['auth', 'verified', 'customer'])
+    ->name('user.')
+    ->group(function () {
+
+        // Dashboard
+        Route::get('/dashboard', function () {
+            return view('user.dashboard');
+        })->name('dashboard');
+
+        // Orders CRUD
+        Route::resource('orders', UserOrderController::class);
+
+        // Products (view only)
+        Route::get('/products', [UserProductController::class, 'index'])
+            ->name('products.index');
+});
+
+// ------------------------
+// ADMIN ROUTES
+// ------------------------
+Route::prefix('admin')
+    ->middleware(['auth', 'admin'])
+    ->name('admin.')
+    ->group(function () {
+
+        // Dashboard
+        Route::get('/dashboard', function () {
+            $products = \App\Models\Product::all(); // Load products for admin dashboard
+            return view('admin.dashboard', compact('products'));
+        })->name('dashboard');
+
+        // Products CRUD
+        Route::resource('products', AdminProductController::class);
+
+        // Orders CRUD
+        Route::resource('orders', AdminOrderController::class);
+
+        // Vaccinations CRUD
+        Route::resource('vaccinations', AdminVaccinationController::class);
+
+        // Sales page
+        Route::get('/sales', [SalesController::class, 'index'])
+             ->name('sales.index');
+});
+
+// ------------------------
+// PROFILE ROUTES
+// ------------------------
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// ------------------------
+// AUTH ROUTES
+// ------------------------
+require __DIR__.'/auth.php';
