@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Vaccination;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class VaccinationController extends Controller
 {
@@ -46,6 +47,7 @@ class VaccinationController extends Controller
         // Handle image upload
         if ($request->hasFile('image')) {
             $imageName = time() . '_' . $request->image->getClientOriginalName();
+            // Stores inside storage/app/public/vaccinations/
             $request->image->storeAs('public/vaccinations', $imageName);
             $data['image'] = $imageName;
         }
@@ -64,7 +66,7 @@ class VaccinationController extends Controller
     {
         // Delete image from storage if exists
         if ($vaccination->image) {
-            \Storage::delete('public/vaccinations/' . $vaccination->image);
+            Storage::delete('public/vaccinations/' . $vaccination->image);
         }
 
         $vaccination->delete();

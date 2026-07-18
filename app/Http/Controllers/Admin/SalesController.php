@@ -9,16 +9,16 @@ use Illuminate\Http\Request;
 class SalesController extends Controller
 {
     /**
-     * Display delivered orders and total sales
+     * Display paid orders and dynamic total sales metrics
      */
     public function index(Request $request)
     {
         $filter = $request->query('filter', 'all');
 
-        // Base query: only delivered orders
-        $query = Order::with('product')->where('status', 'delivered');
+        // Capture both paid states: 'completed' (paid via webhook) & 'delivered' (fulfilled)
+        $query = Order::with('product')->whereIn('status', ['completed', 'delivered']);
 
-        // Apply filter if any
+        // Apply time-frame parameters
         if ($filter === 'week') {
             $query->whereBetween('updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
         } elseif ($filter === 'month') {
@@ -28,7 +28,7 @@ class SalesController extends Controller
 
         $orders = $query->latest()->get();
 
-        // Calculate total sales correctly
+        // Compute cumulative income values securely
         $totalSales = $orders->sum(function ($order) {
             return $order->total_amount ?? 0;
         });

@@ -1,61 +1,92 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Sales Overview</h1>
+<div class="container py-2">
+    <h1 class="mb-4 fw-bold text-dark">Sales Overview</h1>
 
     <!-- Filter Buttons -->
-    <div class="mb-3">
+    <div class="mb-4 d-flex gap-2">
         <a href="{{ route('admin.sales.index', ['filter' => 'all']) }}" 
-           class="btn {{ $filter === 'all' ? 'btn-secondary' : 'btn-outline-secondary' }} btn-sm">All Time</a>
+           class="btn {{ $filter === 'all' ? 'btn-secondary shadow-sm' : 'btn-outline-secondary' }} btn-sm rounded-pill px-3 fw-medium">All Time</a>
         <a href="{{ route('admin.sales.index', ['filter' => 'week']) }}" 
-           class="btn {{ $filter === 'week' ? 'btn-primary' : 'btn-outline-primary' }} btn-sm">This Week</a>
+           class="btn {{ $filter === 'week' ? 'btn-primary shadow-sm' : 'btn-outline-primary' }} btn-sm rounded-pill px-3 fw-medium">This Week</a>
         <a href="{{ route('admin.sales.index', ['filter' => 'month']) }}" 
-           class="btn {{ $filter === 'month' ? 'btn-success' : 'btn-outline-success' }} btn-sm">This Month</a>
+           class="btn {{ $filter === 'month' ? 'btn-success shadow-sm' : 'btn-outline-success' }} btn-sm rounded-pill px-3 fw-medium">This Month</a>
     </div>
 
-    <!-- Total Sales -->
-    <div class="mb-4">
-        <h4>Total Sales: <span class="text-success">KES {{ number_format($totalSales, 2) }}</span></h4>
+    <!-- Total Sales KPI Card -->
+    <div class="card border-0 shadow-sm bg-light mb-4 rounded-3 border-start border-success border-4">
+        <div class="card-body p-3">
+            <span class="text-uppercase small fw-bold text-muted d-block mb-1">Delivered Earnings Aggregate</span>
+            <h3 class="mb-0 fw-bold text-success">KES {{ number_format($totalSales, 2) }}</h3>
+        </div>
     </div>
 
-    <!-- Sales Table -->
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>Product</th>
-                <th>Qty</th>
-                <th>Total Amount</th>
-                <th>Delivered On</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($orders as $order)
-            <tr>
-                <td>{{ $order->id }}</td>
-                <td>{{ $order->customer_name }}</td>
-                <td>{{ $order->phone }}</td>
-                <td>
-                    @if($order->product)
-                        <img src="{{ asset('storage/images/' . $order->product->image) }}" width="50" class="me-1" alt="{{ $order->product->name }}">
-                        {{ Str::title(str_replace('_', ' ', $order->product->name)) }}
-                    @else
-                        N/A
-                    @endif
-                </td>
-                <td>{{ $order->quantity ?? 1 }}</td>
-                <td>KES {{ number_format($order->total_amount, 2) }}</td>
-                <td>{{ $order->updated_at->format('d M, Y') }}</td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="7" class="text-center text-muted">No delivered orders found.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
+    <!-- Sales Table Container -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3 py-3">Order ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Product Details</th>
+                        <th>Qty</th>
+                        <th>Total Amount</th>
+                        <th class="pe-3">Delivered On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($orders as $order)
+                    <tr>
+                        <td class="ps-3 fw-semibold text-muted">#{{ $order->id }}</td>
+                        <td class="fw-medium text-dark">{{ $order->customer_name }}</td>
+                        <td><a href="tel:{{ $order->phone }}" class="text-decoration-none text-muted">{{ $order->phone }}</a></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                @if($order->product)
+                                    @if($order->product->image)
+                                        <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' path prefix) -->
+                                        <img src="{{ asset('storage/' . $order->product->image) }}" 
+                                             alt="" width="38" height="38" class="rounded border style-cover me-2">
+                                    @else
+                                        <!-- Fallback thumbnail icon for missing image entry -->
+                                        <div class="bg-secondary-subtle rounded border d-flex align-items-center justify-content-center text-muted me-2" style="width: 38px; height: 38px; font-size: 11px;">
+                                            🌾
+                                        </div>
+                                    @endif
+                                    <span class="fw-semibold text-dark">
+                                        {{ Str::title(str_replace('_', ' ', $order->product->name)) }}
+                                    </span>
+                                @else
+                                    <span class="text-danger small fw-medium">Product Discontinued</span>
+                                @endif
+                            </div>
+                        </td>
+                        <td>{{ $order->quantity ?? 1 }}</td>
+                        <td class="fw-bold text-success">KES {{ number_format($order->total_amount, 2) }}</td>
+                        <td class="pe-3 text-muted small">
+                            {{ $order->updated_at ? $order->updated_at->format('d M, Y') : '-' }}
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            📦 No delivered orders found matching this timeframe filter.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+<!-- Extra utility CSS for layout table components -->
+<style>
+.style-cover {
+    object-fit: cover;
+}
+</style>
 @endsection

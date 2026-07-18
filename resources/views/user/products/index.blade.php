@@ -21,6 +21,31 @@
         </div>
     @endif
 
+    <!-- Flash warning message (e.g. STK push failed but order saved) -->
+    @if(session('warning'))
+        <div class="alert alert-warning my-3">
+            {{ session('warning') }}
+        </div>
+    @endif
+
+    <!-- Flash error message (e.g. invalid phone configuration) -->
+    @if(session('error'))
+        <div class="alert alert-danger my-3">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    <!-- Global validation errors handler -->
+    @if ($errors->any())
+        <div class="alert alert-danger my-3">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <h2 class="mb-4 text-capitalize">{{ $heading }}</h2>
 
     <div class="row g-4">
@@ -28,15 +53,23 @@
             <div class="col-md-3">
                 <div class="card h-100 shadow-sm border-0 rounded-3 hover-scale">
 
-                    <!-- Product image -->
-                    <img src="{{ asset('storage/images/' . $product->image) }}" 
-                         class="card-img-top rounded-top-3" 
-                         style="height: 180px; object-fit: cover;"
-                         alt="{{ $product->name }}">
+                    <!-- Product image evaluation -->
+                    @if($product->image)
+                        <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' path) -->
+                        <img src="{{ asset('storage/' . $product->image) }}" 
+                             class="card-img-top" 
+                             style="height: 180px; object-fit: cover;"
+                             alt="{{ $product->name }}">
+                    @else
+                        <!-- Fallback gray box for missing store items -->
+                        <div class="bg-secondary-subtle d-flex align-items-center justify-content-center text-muted card-img-top" style="height: 180px;">
+                            <span class="fw-bold text-uppercase small">No Image Available</span>
+                        </div>
+                    @endif
 
                     <div class="card-body d-flex flex-column">
                         <!-- Product name -->
-                        <h5 class="card-title">{{ Str::title(str_replace('_',' ',$product->name)) }}</h5>
+                        <h5 class="card-title text-dark fw-semibold">{{ Str::title(str_replace('_',' ',$product->name)) }}</h5>
 
                         <!-- Product price -->
                         <p class="card-text fw-bold text-success">KES {{ number_format($product->price, 2) }}</p>
@@ -46,11 +79,23 @@
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
 
-                            <!-- Quantity optional; default to 1 -->
-                            <input type="number" name="quantity" class="form-control mb-2" 
-                                   value="1" min="1" required>
+                            <!-- Quantity Input -->
+                            <div class="mb-2">
+                                <label class="small text-muted fw-bold">Quantity</label>
+                                <input type="number" name="quantity" class="form-control" 
+                                       value="1" min="1" required>
+                            </div>
 
-                            <button class="btn btn-primary w-100">Order Now</button>
+                            <!-- M-Pesa Phone Input -->
+                            <div class="mb-3">
+                                <label class="small text-muted fw-bold">M-Pesa Phone Number</label>
+                                <input type="text" name="phone" class="form-control" 
+                                       placeholder="e.g. 0712345678" 
+                                       value="{{ old('phone', Auth::user()->phone && Auth::user()->phone !== 'N/A' ? Auth::user()->phone : '') }}" 
+                                       required>
+                            </div>
+
+                            <button class="btn btn-primary w-100 fw-bold">Pay via M-Pesa</button>
                         </form>
                     </div>
                 </div>
@@ -71,13 +116,13 @@
     }
     .hover-scale:hover {
         transform: translateY(-5px);
-        box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+        box-shadow: 0 15px 25px rgba(0,0,0,0.15) !important;
     }
 
     /* Rounded card images */
     .card-img-top {
-        border-top-left-radius: 0.75rem;
-        border-top-right-radius: 0.75rem;
+        border-top-left-radius: 0.5rem !important;
+        border-top-right-radius: 0.5rem !important;
     }
 </style>
 @endsection

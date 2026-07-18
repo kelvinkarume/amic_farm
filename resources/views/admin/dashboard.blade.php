@@ -14,12 +14,20 @@
             <div class="col-md-3">
                 <a href="{{ route('admin.products.edit', $product) }}" class="text-decoration-none">
                     <div class="card h-100 shadow-sm border-0 rounded-3 hover-scale">
-                        <img src="{{ asset('storage/images/' . $product->image) }}" 
-                             class="card-img-top rounded-top-3" 
-                             style="height: 150px; object-fit: cover;"
-                             alt="{{ $product->name }}">
+                        @if($product->image)
+                            <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' segment) -->
+                            <img src="{{ asset('storage/' . $product->image) }}" 
+                                 class="card-img-top" 
+                                 style="height: 150px; object-fit: cover;"
+                                 alt="{{ $product->name }}">
+                        @else
+                            <!-- Fallback UI if an image is missing -->
+                            <div class="bg-secondary-subtle d-flex align-items-center justify-content-center text-muted card-img-top" style="height: 150px;">
+                                <span class="fw-bold text-uppercase small">No Image Attached</span>
+                            </div>
+                        @endif
                         <div class="card-body text-center">
-                            <h6 class="card-title">{{ Str::title(str_replace('_',' ',$product->name)) }}</h6>
+                            <h6 class="card-title text-dark fw-semibold mb-0">{{ Str::title(str_replace('_',' ',$product->name)) }}</h6>
                         </div>
                     </div>
                 </a>
@@ -39,11 +47,11 @@
 }
 .hover-scale:hover {
     transform: translateY(-5px);
-    box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
 }
 .card-img-top {
-    border-top-left-radius: 0.75rem;
-    border-top-right-radius: 0.75rem;
+    border-top-left-radius: 0.5rem !important;
+    border-top-right-radius: 0.5rem !important;
 }
 </style>
 @endsection

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SalesController;
 // ------------------------
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProductController as UserProductController;
+use App\Http\Controllers\MpesaCallbackController;
 
 // ------------------------
 // Auth Controllers
@@ -46,10 +47,12 @@ Route::prefix('user')
     ->name('user.')
     ->group(function () {
 
-        // Dashboard
-        Route::get('/dashboard', function () {
-            return view('user.dashboard');
-        })->name('dashboard');
+    
+        // Dashboard (Updated to fetch and pass customer orders)
+Route::get('/dashboard', function () {
+    $orders = auth()->user()->orders()->with('product')->latest()->get();
+    return view('user.dashboard', compact('orders'));
+})->name('dashboard');
 
         // Orders CRUD
         Route::resource('orders', UserOrderController::class);
@@ -57,6 +60,7 @@ Route::prefix('user')
         // Products (view only)
         Route::get('/products', [UserProductController::class, 'index'])
             ->name('products.index');
+            Route::post('/mpesa/callback', [MpesaCallbackController::class, 'handleCallback']);
 });
 
 // ------------------------

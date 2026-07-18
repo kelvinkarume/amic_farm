@@ -9,14 +9,14 @@ use Illuminate\Http\Request;
 class OrderController extends Controller
 {
     /**
-     * Display a listing of all orders
+     * Display a listing of all orders with extended M-Pesa status visibility
      */
     public function index(Request $request)
     {
-        // Optional: Filter by status (pending, delivered)
+        // Filter by status (pending, completed, failed, delivered)
         $statusFilter = $request->query('status');
 
-        $orders = Order::with('product') // eager load product
+        $orders = Order::with('product')
                        ->when($statusFilter, function ($query, $statusFilter) {
                            $query->where('status', $statusFilter);
                        })
@@ -27,16 +27,16 @@ class OrderController extends Controller
     }
 
     /**
-     * Display a specific order
+     * Display a specific order with transaction tracking particulars
      */
     public function show(Order $order)
     {
-        $order->load('product'); // eager load product
+        $order->load('product'); 
         return view('admin.orders.show', compact('order'));
     }
 
     /**
-     * Show form for editing an order (status)
+     * Show form for editing an order
      */
     public function edit(Order $order)
     {
@@ -44,43 +44,40 @@ class OrderController extends Controller
     }
 
     /**
-     * Update order (e.g., change status)
+     * Update order status safely
      */
     public function update(Request $request, Order $order)
     {
         $request->validate([
-            'status' => 'required|string|in:pending,delivered',
+            'status' => 'required|string|in:pending,completed,failed,delivered',
         ]);
 
         $order->update([
             'status' => $request->status
         ]);
 
-        // ✅ FIXED: Use correct admin route
         return redirect()->route('admin.orders.index')
                          ->with('success', 'Order status updated successfully');
     }
 
     /**
-     * Delete an order
+     * Delete an order record
      */
     public function destroy(Order $order)
     {
         $order->delete();
 
-        // ✅ FIXED: Use correct admin route
         return redirect()->route('admin.orders.index')
                          ->with('success', 'Order deleted successfully');
     }
 
     /**
-     * Optional: Mark order as delivered quickly
+     * Quick action to finalize delivery dispatch
      */
     public function markDelivered(Order $order)
     {
         $order->update(['status' => 'delivered']);
 
-        // ✅ FIXED: Use correct admin route
         return redirect()->route('admin.orders.index')
                          ->with('success', 'Order marked as delivered');
     }
