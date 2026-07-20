@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SalesController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProductController as UserProductController;
 use App\Http\Controllers\MpesaCallbackController;
+use App\Http\Controllers\User\VaccinationController as UserVaccinationController;
 
 // ------------------------
 // Auth Controllers
@@ -60,6 +61,8 @@ Route::get('/dashboard', function () {
         // Products (view only)
         Route::get('/products', [UserProductController::class, 'index'])
             ->name('products.index');
+            Route::get('/vaccinations', [UserVaccinationController::class, 'index'])
+            ->name('vaccinations.index');
             Route::post('/mpesa/callback', [MpesaCallbackController::class, 'handleCallback']);
 });
 

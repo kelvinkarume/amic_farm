@@ -12,11 +12,11 @@ class Vaccination extends Model
     protected $fillable = [
         'product_id',
         'vaccine_name',
+        'price',         // ✅ FIXED: Added missing price field so it saves correctly
         'date_given',
         'next_due',
         'image',
         'notes',
-        'image'
     ];
 
     // ✅ Cast dates to Carbon objects so ->format() works
