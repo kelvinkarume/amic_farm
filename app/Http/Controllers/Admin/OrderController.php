@@ -16,7 +16,7 @@ class OrderController extends Controller
         // Filter by status (pending, completed, failed, delivered)
         $statusFilter = $request->query('status');
 
-        $orders = Order::with('product')
+        $orders = Order::with(['product', 'items'])
                        ->when($statusFilter, function ($query, $statusFilter) {
                            $query->where('status', $statusFilter);
                        })
@@ -31,7 +31,7 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
-        $order->load('product'); 
+        $order->load(['product', 'items']);
         return view('admin.orders.show', compact('order'));
     }
 
@@ -49,8 +49,12 @@ class OrderController extends Controller
     public function update(Request $request, Order $order)
     {
         $data = $request->validate([
-            'status' => 'required|string|in:failed,delivered',
+            'status' => 'required|string|in:completed,failed,delivered',
         ]);
+
+        if ($data['status'] === 'completed' && $order->status !== 'pending_confirmation') {
+            return back()->withErrors(['status' => 'Only cash orders waiting for admin confirmation can be confirmed here.']);
+        }
 
         if ($data['status'] === 'delivered' && $order->status !== 'completed') {
             return back()->withErrors([
@@ -58,7 +62,28 @@ class OrderController extends Controller
             ]);
         }
 
-        $order->update(['status' => $data['status']]);
+        if ($data['status'] === 'completed') {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->first();
+                if ($locked->status !== 'pending_confirmation') {
+                    abort(422, 'This order has already been processed.');
+                }
+                $locked->update(['status' => 'completed', 'stock_reserved' => false]);
+            });
+        } elseif ($data['status'] === 'failed') {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
+                if ($locked->stock_reserved) {
+                    foreach ($locked->items as $item) {
+                        if ($item->product_id) \App\Models\Product::whereKey($item->product_id)->increment('stock', $item->quantity);
+                    }
+                    $locked->update(['stock_reserved' => false]);
+                }
+                $locked->update(['status' => 'failed']);
+            });
+        } else {
+            $order->update(['status' => $data['status']]);
+        }
 
         return redirect()->route('admin.orders.index')
                          ->with('success', 'Order status updated successfully');
@@ -69,7 +94,15 @@ class OrderController extends Controller
      */
     public function destroy(Order $order)
     {
-        $order->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
+            if ($locked->stock_reserved) {
+                foreach ($locked->items as $item) {
+                    if ($item->product_id) \App\Models\Product::whereKey($item->product_id)->increment('stock', $item->quantity);
+                }
+            }
+            $locked->delete();
+        });
 
         return redirect()->route('admin.orders.index')
                          ->with('success', 'Order deleted successfully');

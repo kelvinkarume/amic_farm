@@ -19,6 +19,7 @@
            class="btn btn-sm {{ $statusFilter === 'pending' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark' }}">
             Pending Payment
         </a>
+        <a href="{{ route('admin.orders.index', ['status' => 'pending_confirmation']) }}" class="btn btn-sm {{ $statusFilter === 'pending_confirmation' ? 'btn-info' : 'btn-outline-info' }}">Cash Awaiting Confirmation</a>
         <a href="{{ route('admin.orders.index', ['status' => 'completed']) }}" 
            class="btn btn-sm {{ $statusFilter === 'completed' ? 'btn-success' : 'btn-outline-success' }}">
             Paid (M-Pesa)
@@ -41,7 +42,7 @@
                         <th class="ps-3">ID</th>
                         <th>Customer</th>
                         <th>Phone</th>
-                        <th>Product</th>
+                        <th>Products / Payment</th>
                         <th class="text-center">Qty</th>
                         <th>Total Amount</th>
                         <th>Status</th>
@@ -55,7 +56,11 @@
                         <td>{{ $order->customer_name }}</td>
                         <td><code>{{ $order->phone }}</code></td>
                         <td>
-                            @if($order->product)
+                            @if($order->items->isNotEmpty())
+                                <div class="fw-semibold">{{ $order->items->pluck('product_name')->join(', ') }}</div>
+                                <small class="text-muted">{{ strtoupper($order->payment_method ?? 'legacy') }} · Code {{ $order->tracking_code ?? '—' }}</small>
+                                @if($order->mpesa_receipt_number)<small class="text-muted d-block">Receipt: {{ $order->mpesa_receipt_number }}</small>@endif
+                            @elseif($order->product)
                                 <div class="d-flex align-items-center">
                                     @if($order->product->image)
                                         <img loading="lazy" decoding="async" src="{{ asset('storage/' . $order->product->image) }}"
@@ -76,14 +81,18 @@
                         <td class="text-center">{{ $order->quantity ?? 1 }}</td>
                         <td class="fw-bold text-success">KES {{ number_format($order->total_amount, 2) }}</td>
                         <td>
-                            @if($order->status == 'pending')
-                                <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill">Pending Payment</span>
+                            @if($order->status == 'pending_confirmation')
+                                <span class="badge bg-info text-dark rounded-pill">Cash: Awaiting Confirmation</span>
+                            @elseif($order->status == 'pending')
+                                <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill">Awaiting M-Pesa</span>
                             @elseif($order->status == 'completed')
                                 <span class="badge bg-success px-2.5 py-1.5 rounded-pill">Paid via M-Pesa</span>
                             @elseif($order->status == 'delivered')
                                 <span class="badge bg-primary px-2.5 py-1.5 rounded-pill">Delivered</span>
-                            @else
+                            @elseif($order->status == 'failed')
                                 <span class="badge bg-danger px-2.5 py-1.5 rounded-pill">Failed</span>
+                            @else
+                                <span class="badge bg-secondary rounded-pill">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span>
                             @endif
                         </td>
                         <td class="text-end pe-3">
@@ -91,6 +100,14 @@
                                 <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-info btn-sm text-white fw-medium">
                                     View
                                 </a>
+
+                                @if($order->status === 'pending_confirmation')
+                                    <form action="{{ route('admin.orders.update', $order) }}" method="POST" class="d-inline">
+                                        @csrf @method('PUT')
+                                        <input type="hidden" name="status" value="completed">
+                                        <button class="btn btn-success btn-sm fw-medium">Confirm Cash</button>
+                                    </form>
+                                @endif
 
                                 <!-- Only paid orders can be marked as delivered. -->
                                 @if($order->status === 'completed')

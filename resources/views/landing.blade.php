@@ -122,8 +122,9 @@
         </div>
 
         <div>
-            <a href="{{ route('login') }}">Login</a>
-            <a href="{{ route('register') }}">Sign Up</a>
+            <a href="{{ route('orders.catalog') }}">Place Order</a>
+            <a href="{{ route('orders.track') }}">Track Your Order</a>
+            <a href="{{ route('login') }}">Staff Login</a>
             <a href="#about">About Us</a>
         </div>
     </div>
@@ -133,7 +134,7 @@
         <h1>Welcome to AMIC Farm</h1>
         <p>Fresh chicks, eggs, feeds, and vaccinations for your farm</p>
 
-        <a href="{{ route('register') }}" class="btn btn-success">Get Started</a>
+        <a href="{{ route('orders.catalog') }}" class="btn btn-success">Browse Products & Place Order</a>
         
     </div>
 

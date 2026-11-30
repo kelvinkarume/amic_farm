@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class MpesaCallbackController extends Controller
 {
@@ -28,11 +29,6 @@ class MpesaCallbackController extends Controller
             return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Order not found'], 404);
         }
 
-        // Ignore duplicate callbacks or callbacks arriving after an admin action.
-        if ($order->status !== 'pending') {
-            return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Already processed']);
-        }
-
         if ((int) $resultCode === 0) {
             $items = $callback['CallbackMetadata']['Item'] ?? [];
             $metadata = collect($items)->keyBy('Name');
@@ -44,15 +40,29 @@ class MpesaCallbackController extends Controller
                 return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Payment details mismatch'], 400);
             }
 
-            $order->update([
-                'status' => 'completed',
-                'mpesa_receipt_number' => $receipt,
-            ]);
+            DB::transaction(function () use ($order, $receipt) {
+                $order = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
+                if ($order->status !== 'pending') return;
+
+                $order->update(['status' => 'completed', 'mpesa_receipt_number' => $receipt, 'stock_reserved' => false]);
+            });
 
             return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Success']);
         }
 
-        $order->update(['status' => 'failed']);
+        if ($order->status === 'pending') {
+            DB::transaction(function () use ($order) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
+                if ($locked->status !== 'pending') return;
+                if ($locked->stock_reserved) {
+                    foreach ($locked->items as $item) {
+                        if ($item->product_id) \App\Models\Product::whereKey($item->product_id)->increment('stock', $item->quantity);
+                    }
+                    $locked->update(['stock_reserved' => false]);
+                }
+                $locked->update(['status' => 'failed']);
+            });
+        }
 
         return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Failure recorded']);
     }

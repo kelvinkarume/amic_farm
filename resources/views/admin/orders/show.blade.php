@@ -25,8 +25,10 @@
                 <div class="row mb-3">
                     <div class="col-sm-4 text-muted">Fulfillment Status:</div>
                     <div class="col-sm-8">
-                        @if($order->status == 'pending')
-                            <span class="badge bg-warning text-dark px-2.5 py-1.5">Waiting for Checkout PIN</span>
+                        @if($order->status == 'pending_confirmation')
+                            <span class="badge bg-info text-dark">Cash order: waiting for admin confirmation</span>
+                        @elseif($order->status == 'pending')
+                            <span class="badge bg-warning text-dark px-2.5 py-1.5">Waiting for M-Pesa payment</span>
                         @elseif($order->status == 'completed')
                             <span class="badge bg-success px-2.5 py-1.5">Awaiting Processing (Paid)</span>
                         @elseif($order->status == 'delivered')
@@ -38,7 +40,14 @@
                 </div>
 
                 <h4 class="mt-4 mb-3 border-bottom pb-2 text-muted fw-bold">Product Summary</h4>
-                @if($order->product)
+                @if($order->items->isNotEmpty())
+                    @foreach($order->items as $item)
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3 mb-2">
+                        <div class="flex-grow-1"><h6 class="mb-1 fw-bold">{{ $item->product_name }}</h6><small class="text-muted">KES {{ number_format($item->unit_price, 2) }} × {{ $item->quantity }}</small></div>
+                        <div class="text-end fw-bold text-success">KES {{ number_format($item->line_total, 2) }}</div>
+                    </div>
+                    @endforeach
+                @elseif($order->product)
                     <div class="d-flex align-items-center bg-light p-3 rounded-3">
                         @if($order->product->image)
                             <!-- ✅ FIXED STORAGE SUBFOLDER PATH -->
@@ -71,6 +80,9 @@
                 <h4 class="mb-3 border-bottom pb-2 text-muted fw-bold">Customer Profiles</h4>
                 <p class="mb-1"><strong>Name:</strong> {{ $order->customer_name }}</p>
                 <p class="mb-0"><strong>Phone:</strong> <code class="fs-6 text-dark fw-bold">{{ $order->phone }}</code></p>
+                <p class="mb-1 mt-2"><strong>Location:</strong> {{ $order->location ?? 'Not recorded' }}</p>
+                <p class="mb-1"><strong>Payment:</strong> {{ strtoupper($order->payment_method ?? 'legacy') }}</p>
+                <p class="mb-0"><strong>Order code:</strong> {{ $order->tracking_code ?? '—' }}</p>
             </div>
 
             <!-- Transaction Metadata Card -->

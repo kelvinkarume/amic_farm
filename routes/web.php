@@ -18,6 +18,7 @@ use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProductController as UserProductController;
 use App\Http\Controllers\MpesaCallbackController;
 use App\Http\Controllers\User\VaccinationController as UserVaccinationController;
+use App\Http\Controllers\PublicOrderController;
 
 // ------------------------
 // Auth Controllers
@@ -31,6 +32,14 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 Route::get('/', function () {
     return view('landing'); // Landing page
 })->name('landing');
+
+Route::get('/place-order', [PublicOrderController::class, 'catalog'])->name('orders.catalog');
+Route::post('/place-order/cart', [PublicOrderController::class, 'updateCart'])->name('orders.cart.update');
+Route::get('/place-order/checkout', [PublicOrderController::class, 'checkout'])->name('orders.checkout');
+Route::post('/place-order/checkout', [PublicOrderController::class, 'store'])->name('orders.checkout.store');
+Route::get('/track-order', [PublicOrderController::class, 'trackForm'])->name('orders.track');
+Route::post('/track-order', [PublicOrderController::class, 'track'])->middleware('throttle:10,1')->name('orders.track.lookup');
+Route::get('/order-received/{trackingCode}', [PublicOrderController::class, 'confirmation'])->name('orders.confirmation');
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])
     ->middleware('guest')

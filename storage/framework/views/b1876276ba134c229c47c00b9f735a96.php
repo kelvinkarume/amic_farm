@@ -122,8 +122,9 @@
         </div>
 
         <div>
-            <a href="<?php echo e(route('login')); ?>">Login</a>
-            <a href="<?php echo e(route('register')); ?>">Sign Up</a>
+            <a href="<?php echo e(route('orders.catalog')); ?>">Place Order</a>
+            <a href="<?php echo e(route('orders.track')); ?>">Track Your Order</a>
+            <a href="<?php echo e(route('login')); ?>">Staff Login</a>
             <a href="#about">About Us</a>
         </div>
     </div>
@@ -133,7 +134,7 @@
         <h1>Welcome to AMIC Farm</h1>
         <p>Fresh chicks, eggs, feeds, and vaccinations for your farm</p>
 
-        <a href="<?php echo e(route('register')); ?>" class="btn btn-success">Get Started</a>
+        <a href="<?php echo e(route('orders.catalog')); ?>" class="btn btn-success">Browse Products & Place Order</a>
         
     </div>
 
@@ -151,4 +152,5 @@
 </section>
 
 </body>
-</html><?php /**PATH C:\Users\USER\amic_farm\resources\views/landing.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH C:\Users\USER\amic_farm\resources\views/landing.blade.php ENDPATH**/ ?>

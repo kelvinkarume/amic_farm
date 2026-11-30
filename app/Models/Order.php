@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
@@ -18,7 +19,18 @@ class Order extends Model
         'quantity',
         'total_amount', 
         'status',
+        'location',
+        'payment_method',
+        'tracking_code',
+        'checkout_request_id',
+        'mpesa_receipt_number',
+        'stock_reserved',
     ];
+
+    protected function casts(): array
+    {
+        return ['stock_reserved' => 'boolean'];
+    }
 
     /**
      * RELATIONSHIP: An order belongs to a product.
@@ -34,5 +46,10 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
     }
 }
