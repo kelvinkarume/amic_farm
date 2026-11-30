@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Client\ConnectionException;
 
 class MpesaService
 {
@@ -44,7 +45,12 @@ class MpesaService
 
         $url = $this->baseUrl . '/oauth/v1/generate?grant_type=client_credentials';
 
-        $response = Http::timeout(15)->withBasicAuth($this->consumerKey, $this->consumerSecret)->get($url);
+        try {
+            $response = Http::timeout(15)->withBasicAuth($this->consumerKey, $this->consumerSecret)->get($url);
+        } catch (ConnectionException $exception) {
+            Log::error('M-Pesa access token request could not connect.');
+            return null;
+        }
 
         if ($response->failed()) {
             Log::error('M-Pesa access token request failed.', ['status' => $response->status()]);
@@ -114,9 +120,14 @@ class MpesaService
         'TransactionDesc'   => substr($description, 0, 20)
     ];
 
-    $response = Http::timeout(20)->withToken($accessToken)
-                    ->acceptJson()
-                    ->post($url, $body);
+    try {
+        $response = Http::timeout(20)->withToken($accessToken)
+                        ->acceptJson()
+                        ->post($url, $body);
+    } catch (ConnectionException $exception) {
+        Log::error('M-Pesa STK Push request could not connect.');
+        return false;
+    }
 
     if ($response->failed()) {
         Log::error('M-Pesa STK Push request failed.', ['status' => $response->status()]);
@@ -125,4 +136,43 @@ class MpesaService
 
     return $response->json();
 }
+
+    /** Confirm an STK result directly with Daraja before trusting its callback. */
+    public function queryStkPush(string $checkoutRequestId): ?array
+    {
+        if (!$this->businessShortCode || !$this->passkey) {
+            Log::error('M-Pesa STK query settings are incomplete.');
+            return null;
+        }
+
+        $accessToken = $this->getAccessToken();
+        if (!$accessToken) {
+            return null;
+        }
+
+        $timestamp = now()->format('YmdHis');
+        $body = [
+            'BusinessShortCode' => (string) $this->businessShortCode,
+            'Password' => base64_encode($this->businessShortCode . $this->passkey . $timestamp),
+            'Timestamp' => $timestamp,
+            'CheckoutRequestID' => $checkoutRequestId,
+        ];
+
+        try {
+            $response = Http::timeout(15)->withToken($accessToken)->acceptJson()->post(
+                $this->baseUrl . '/mpesa/stkpushquery/v1/query',
+                $body,
+            );
+        } catch (ConnectionException $exception) {
+            Log::warning('M-Pesa STK query could not connect.');
+            return null;
+        }
+
+        if ($response->failed()) {
+            Log::warning('M-Pesa STK query failed.', ['status' => $response->status()]);
+            return null;
+        }
+
+        return $response->json();
+    }
 }

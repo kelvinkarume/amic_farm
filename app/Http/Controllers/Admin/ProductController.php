@@ -3,16 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Product;
+use App\Models\Vaccination;
 use App\Services\PublicImageOptimizer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
     // List all products
     public function index()
     {
-        $products = Product::orderBy('created_at', 'desc')->get();
+        $products = Product::orderBy('created_at', 'desc')->paginate(30);
         return view('admin.products.index', compact('products'));
     }
 
@@ -64,10 +69,12 @@ class ProductController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
+            $oldImage = $product->image;
             $data['image'] = $imageOptimizer->store($request->file('image'), 'products');
         }
 
         $product->update($data);
+        if (!empty($oldImage)) Storage::disk('public')->delete($oldImage);
 
         return redirect()->route('admin.products.index')->with('success', 'Product updated successfully');
     }
@@ -75,7 +82,22 @@ class ProductController extends Controller
     // Delete product
     public function destroy(Product $product)
     {
-        $product->delete();
+        $image = DB::transaction(function () use ($product) {
+            $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            $hasOrderHistory = Order::where('product_id', $locked->id)
+                ->orWhereHas('items', fn ($query) => $query->where('product_id', $locked->id))
+                ->exists();
+
+            if ($hasOrderHistory || Vaccination::where('product_id', $locked->id)->exists()) {
+                throw ValidationException::withMessages(['product' => 'This product is linked to order or vaccination history and cannot be deleted. Set its stock to zero instead.']);
+            }
+
+            $image = $locked->image;
+            $locked->delete();
+            return $image;
+        });
+
+        if ($image) Storage::disk('public')->delete($image);
         return redirect()->route('admin.products.index')->with('success', 'Product deleted successfully');
     }
 }

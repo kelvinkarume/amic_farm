@@ -21,7 +21,8 @@ class OrderController extends Controller
                            $query->where('status', $statusFilter);
                        })
                        ->latest()
-                       ->get();
+                       ->paginate(30)
+                       ->withQueryString();
 
         return view('admin.orders.index', compact('orders', 'statusFilter'));
     }
@@ -62,6 +63,10 @@ class OrderController extends Controller
             ]);
         }
 
+        if ($data['status'] === 'failed' && !in_array($order->status, ['pending', 'pending_confirmation'], true)) {
+            return back()->withErrors(['status' => 'Only unpaid orders can be marked as failed.']);
+        }
+
         if ($data['status'] === 'completed') {
             \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
                 $locked = Order::whereKey($order->id)->lockForUpdate()->first();
@@ -73,6 +78,9 @@ class OrderController extends Controller
         } elseif ($data['status'] === 'failed') {
             \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
                 $locked = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
+                if (!in_array($locked->status, ['pending', 'pending_confirmation'], true)) {
+                    abort(422, 'Only unpaid orders can be marked as failed.');
+                }
                 if ($locked->stock_reserved) {
                     foreach ($locked->items as $item) {
                         if ($item->product_id) \App\Models\Product::whereKey($item->product_id)->increment('stock', $item->quantity);
@@ -82,7 +90,13 @@ class OrderController extends Controller
                 $locked->update(['status' => 'failed']);
             });
         } else {
-            $order->update(['status' => $data['status']]);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->first();
+                if ($locked->status !== 'completed') {
+                    abort(422, 'Only paid orders can be marked as delivered.');
+                }
+                $locked->update(['status' => 'delivered']);
+            });
         }
 
         return redirect()->route('admin.orders.index')
@@ -94,8 +108,15 @@ class OrderController extends Controller
      */
     public function destroy(Order $order)
     {
+        if (in_array($order->status, ['pending', 'completed', 'delivered']) || $order->checkout_request_id || $order->paid_at) {
+            return back()->withErrors(['order' => 'Pending or paid orders cannot be deleted. Keep this record for reconciliation.']);
+        }
+
         \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
             $locked = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
+            if (in_array($locked->status, ['pending', 'completed', 'delivered']) || $locked->checkout_request_id || $locked->paid_at) {
+                abort(422, 'Pending or paid orders cannot be deleted.');
+            }
             if ($locked->stock_reserved) {
                 foreach ($locked->items as $item) {
                     if ($item->product_id) \App\Models\Product::whereKey($item->product_id)->increment('stock', $item->quantity);

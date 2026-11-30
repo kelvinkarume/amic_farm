@@ -121,13 +121,13 @@
                                     </form>
                                 @endif
 
-                                <form action="{{ route('admin.orders.destroy', $order) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this order permanently?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-outline-danger btn-sm">
-                                        Delete
-                                    </button>
-                                </form>
+                                @if(!in_array($order->status, ['pending', 'completed', 'delivered']) && !$order->checkout_request_id && !$order->paid_at)
+                                    <form action="{{ route('admin.orders.destroy', $order) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this unpaid order permanently?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -142,6 +142,7 @@
             </table>
         </div>
     </div>
+    <div class="mt-3">{{ $orders->links() }}</div>
 </div>
 
 <style>

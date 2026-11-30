@@ -22,7 +22,7 @@ class PublicOrderController extends Controller
     public function updateCart(Request $request)
     {
         $data = $request->validate([
-            'items' => ['required', 'array'],
+            'items' => ['required', 'array', 'max:50'],
             'items.*' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ]);
 

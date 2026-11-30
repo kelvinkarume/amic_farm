@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\MpesaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 class MpesaCallbackController extends Controller
 {
-    public function handleCallback(Request $request)
+    public function handleCallback(Request $request, MpesaService $mpesaService)
     {
         $callbackData = $request->json()->all();
 
@@ -29,6 +30,16 @@ class MpesaCallbackController extends Controller
             return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Order not found'], 404);
         }
 
+        // The callback endpoint is public by design. Confirm its result against
+        // Daraja so a forged HTTP request cannot mark an unpaid order as paid.
+        $verified = $mpesaService->queryStkPush($checkoutRequestID);
+        if (!$verified || (string) ($verified['CheckoutRequestID'] ?? '') !== $checkoutRequestID
+            || !is_numeric($verified['ResultCode'] ?? null)
+            || (int) $verified['ResultCode'] !== (int) $resultCode) {
+            Log::warning('M-Pesa callback could not be verified with Daraja.');
+            return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Verification temporarily unavailable'], 503);
+        }
+
         if ((int) $resultCode === 0) {
             $items = $callback['CallbackMetadata']['Item'] ?? [];
             $metadata = collect($items)->keyBy('Name');
@@ -43,6 +54,11 @@ class MpesaCallbackController extends Controller
             DB::transaction(function () use ($order, $receipt) {
                 $order = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
                 if ($order->status !== 'pending') return;
+
+                if (Order::where('mpesa_receipt_number', $receipt)->where('id', '!=', $order->id)->exists()) {
+                    Log::warning('M-Pesa receipt number is already linked to another order.');
+                    return;
+                }
 
                 $order->update(['status' => 'completed', 'mpesa_receipt_number' => $receipt, 'stock_reserved' => false, 'paid_at' => now()]);
             });

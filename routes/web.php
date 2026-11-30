@@ -37,7 +37,7 @@ Route::get('/', function () {
 Route::get('/place-order', [PublicOrderController::class, 'catalog'])->name('orders.catalog');
 Route::post('/place-order/cart', [PublicOrderController::class, 'updateCart'])->name('orders.cart.update');
 Route::get('/place-order/checkout', [PublicOrderController::class, 'checkout'])->name('orders.checkout');
-Route::post('/place-order/checkout', [PublicOrderController::class, 'store'])->name('orders.checkout.store');
+Route::post('/place-order/checkout', [PublicOrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.checkout.store');
 Route::get('/track-order', [PublicOrderController::class, 'trackForm'])->name('orders.track');
 Route::post('/track-order', [PublicOrderController::class, 'track'])->middleware('throttle:10,1')->name('orders.track.lookup');
 Route::get('/order-received/{trackingCode}', [PublicOrderController::class, 'confirmation'])->name('orders.confirmation');
