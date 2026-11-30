@@ -51,6 +51,7 @@
     </div>
 
     <button class="btn btn-success w-100">Register</button>
+    <a href="{{ route('landing') }}" class="btn btn-outline-light w-100 mt-2">Back to home</a>
 
     <p class="text-center mt-3">
         Already have an account? 

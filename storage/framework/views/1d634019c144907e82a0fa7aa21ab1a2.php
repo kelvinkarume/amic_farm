@@ -84,6 +84,7 @@ unset($__errorArgs, $__bag); ?>
     </div>
 
     <button class="btn btn-success w-100">Register</button>
+    <a href="<?php echo e(route('landing')); ?>" class="btn btn-outline-light w-100 mt-2">Back to home</a>
 
     <p class="text-center mt-3">
         Already have an account? 
@@ -91,4 +92,5 @@ unset($__errorArgs, $__bag); ?>
     </p>
 </form>
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('layouts.guest', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\USER\amic_farm\resources\views/auth/register.blade.php ENDPATH**/ ?>
