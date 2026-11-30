@@ -28,7 +28,7 @@
                                     : 'vaccinations/' . $vac->image;
                             @endphp
 
-                            <img src="{{ asset('storage/' . $imagePath) }}" 
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/' . $imagePath) }}"
                                  class="card-img-top" 
                                  style="height: 200px; object-fit: cover;" 
                                  alt="{{ $vac->vaccine_name }}">

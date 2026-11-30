@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Vaccination;
+use App\Services\PublicImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,7 +36,7 @@ class VaccinationController extends Controller
     /**
      * Store a newly created vaccination.
      */
-    public function store(Request $request)
+    public function store(Request $request, PublicImageOptimizer $imageOptimizer)
     {
         $data = $request->validate([
             'product_id'   => 'required|exists:products,id',
@@ -44,12 +45,12 @@ class VaccinationController extends Controller
             'date_given'   => 'required|date',
             'next_due'     => 'nullable|date',
             'notes'        => 'nullable|string',
-            'image'        => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|dimensions:max_width=6000,max_height=6000|max:5120',
         ]);
 
         // Stores image relative to storage/app/public/ -> e.g. "vaccinations/filename.jpg"
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('vaccinations', 'public');
+            $data['image'] = $imageOptimizer->store($request->file('image'), 'vaccinations');
         }
 
         Vaccination::create($data);

@@ -111,7 +111,7 @@
                         <td class="ps-3 py-3">
                             <div class="d-flex align-items-center">
                                 @if($order->product && $order->product->image)
-                                    <img src="{{ asset('storage/' . $order->product->image) }}" 
+                                    <img loading="lazy" decoding="async" src="{{ asset('storage/' . $order->product->image) }}"
                                          alt="" width="40" height="40" class="rounded border me-2 style-cover">
                                 @else
                                     <div class="bg-light rounded border d-flex align-items-center justify-content-center text-muted me-2" style="width: 40px; height: 40px; font-size: 10px;">

@@ -11,12 +11,12 @@
     <h3 class="mb-3">All Products</h3>
     <div class="row g-4">
         @forelse($products as $product)
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-xl-3">
                 <a href="{{ route('admin.products.edit', $product) }}" class="text-decoration-none">
                     <div class="card h-100 shadow-sm border-0 rounded-3 hover-scale">
                         @if($product->image)
                             <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' segment) -->
-                            <img src="{{ asset('storage/' . $product->image) }}" 
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}"
                                  class="card-img-top" 
                                  style="height: 150px; object-fit: cover;"
                                  alt="{{ $product->name }}">

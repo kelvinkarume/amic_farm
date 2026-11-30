@@ -84,7 +84,7 @@
                                     }
                                 @endphp
 
-                                <img src="{{ Storage::disk('public')->url($finalPath) }}"
+                                <img loading="lazy" decoding="async" src="{{ Storage::disk('public')->url($finalPath) }}"
                                      alt="Vaccination"
                                      width="50"
                                      height="50"

@@ -42,7 +42,7 @@
                     <div class="d-flex align-items-center bg-light p-3 rounded-3">
                         @if($order->product->image)
                             <!-- ✅ FIXED STORAGE SUBFOLDER PATH -->
-                            <img src="{{ asset('storage/images/' . $order->product->image) }}" 
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/images/' . $order->product->image) }}"
                                  width="70" height="70" class="rounded border me-3" style="object-fit: cover;">
                         @else
                             <div class="bg-secondary-subtle rounded border me-3 d-flex align-items-center justify-content-center text-muted fw-bold" style="width: 70px; height: 70px;">

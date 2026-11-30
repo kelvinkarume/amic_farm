@@ -48,7 +48,7 @@
                                 @if($order->product)
                                     @if($order->product->image)
                                         <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' path prefix) -->
-                                        <img src="{{ asset('storage/' . $order->product->image) }}" 
+                                        <img loading="lazy" decoding="async" src="{{ asset('storage/' . $order->product->image) }}"
                                              alt="" width="38" height="38" class="rounded border style-cover me-2">
                                     @else
                                         <!-- Fallback thumbnail icon for missing image entry -->

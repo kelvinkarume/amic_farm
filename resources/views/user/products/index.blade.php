@@ -50,13 +50,13 @@
 
     <div class="row g-4">
         @forelse($products as $product)
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-xl-3">
                 <div class="card h-100 shadow-sm border-0 rounded-3 hover-scale">
 
                     <!-- Product image evaluation -->
                     @if($product->image)
                         <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' path) -->
-                        <img src="{{ asset('storage/' . $product->image) }}" 
+                        <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}"
                              class="card-img-top" 
                              style="height: 180px; object-fit: cover;"
                              alt="{{ $product->name }}">

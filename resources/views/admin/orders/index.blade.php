@@ -58,7 +58,7 @@
                             @if($order->product)
                                 <div class="d-flex align-items-center">
                                     @if($order->product->image)
-                                        <img src="{{ asset('storage/' . $order->product->image) }}" 
+                                        <img loading="lazy" decoding="async" src="{{ asset('storage/' . $order->product->image) }}"
                                              alt="{{ $order->product->name }}" 
                                              width="40" height="40" class="rounded me-2 border style-cover">
                                     @endif

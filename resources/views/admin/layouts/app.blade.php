@@ -30,6 +30,33 @@
         .sidebar a.active { background-color: #0d6efd; }
         .content { margin-left: 240px; padding: 25px; width: 100%; }
         .logout-btn { margin-top: 20px; }
+        @media (max-width: 767.98px) {
+            body { display: block; }
+            .sidebar {
+                z-index: 1030;
+                position: sticky;
+                top: 0;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                width: 100%;
+                height: auto;
+                padding: 8px 10px;
+                overflow-x: auto;
+                white-space: nowrap;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+                -webkit-overflow-scrolling: touch;
+            }
+            .sidebar h4 { flex: 0 0 auto; margin: 0 6px 0 0; font-size: 1rem; }
+            .sidebar a { flex: 0 0 auto; margin: 0; padding: 10px; font-size: .9rem; }
+            .sidebar form { flex: 0 0 auto; }
+            .sidebar .logout-btn { margin: 0; }
+            .content { width: 100%; margin-left: 0; padding: 16px 12px; }
+            .content > .container { max-width: 100%; padding-right: 0; padding-left: 0; }
+            .table-responsive { -webkit-overflow-scrolling: touch; }
+            h1, h2, h3 { overflow-wrap: anywhere; }
+            .btn { min-height: 40px; }
+        }
     </style>
 </head>
 

@@ -38,7 +38,7 @@
                         <td>
                             @if($product->image)
                                 <!-- ✅ FIXED STORAGE URL (Handles database values gracefully) -->
-                                <img src="{{ asset('storage/' . $product->image) }}" 
+                                <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}"
                                      alt="{{ $product->name }}" 
                                      width="50" height="50" class="rounded border" style="object-fit: cover;">
                             @else

@@ -15,7 +15,7 @@
                     @if($order->product)
                         @if($order->product->image)
                             <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' folder path) -->
-                            <img src="{{ asset('storage/' . $order->product->image) }}" 
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/' . $order->product->image) }}"
                                  class="card-img-top" 
                                  style="height: 180px; object-fit: cover;" 
                                  alt="{{ $order->product->name }}">
