@@ -6,6 +6,8 @@
     <title>AMIC Farm</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v=2" rel="stylesheet">
+    <script src="{{ asset('js/theme.js') }}?v=2"></script>
 
     <style>
         html, body {
@@ -39,15 +41,15 @@
             top: 0;
             width: 100%;
             padding: 15px 40px;
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
             z-index: 2;
         }
 
-        .navbar-custom a {
+        .navbar-custom .center-links a {
             color: #fff;
-            margin-left: 20px;
+            margin: 0 12px;
             text-decoration: none;
             font-weight: 500;
             transition: 0.3s;
@@ -56,6 +58,11 @@
         .navbar-custom a:hover {
             color: #ffc107;
         }
+
+        .center-links { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+        .staff-actions { justify-self: end; display: flex; align-items: center; gap: 12px; }
+        .staff-actions a { color: #fff; text-decoration: none; font-weight: 600; }
+        .theme-toggle { color: #fff; }
 
         .logo {
             height: 55px;
@@ -100,14 +107,25 @@
             .landing-content p { font-size: 1rem; }
 
             .navbar-custom {
-                flex-direction: column;
-                padding: 15px;
+                padding: 12px 14px;
+                grid-template-columns: auto 1fr auto;
+                gap: 8px;
             }
 
-            .navbar-custom a {
-                display: block;
-                margin: 5px 0;
-            }
+            .logo { height: 42px; }
+            .center-links { flex-wrap: wrap; row-gap: 5px; }
+            .navbar-custom .center-links a { margin: 0 6px; font-size: .9rem; }
+            .staff-actions { gap: 6px; }
+            .staff-actions a { font-size: .85rem; }
+            .theme-toggle { padding: .2rem; }
+        }
+        @media(max-width:480px) {
+            .navbar-custom { grid-template-columns: 1fr auto; }
+            .navbar-custom > div:first-child { grid-column: 1; }
+            .staff-actions { grid-column: 2; grid-row: 1; }
+            .center-links { grid-column: 1 / -1; grid-row: 2; }
+            .bg-landing { min-height: 620px; height: 100svh; }
+            .landing-content { width: calc(100% - 30px); top: 57%; }
         }
     </style>
 </head>
@@ -121,11 +139,14 @@
             <img src="{{ asset('storage/images/amic-logo.png') }}" alt="AMIC Farm Logo" class="logo">
         </div>
 
-        <div>
+        <div class="center-links">
             <a href="{{ route('orders.catalog') }}">Place Order</a>
             <a href="{{ route('orders.track') }}">Track Your Order</a>
-            <a href="{{ route('login') }}">Staff Login</a>
             <a href="#about">About Us</a>
+        </div>
+        <div class="staff-actions">
+            <a href="{{ route('login') }}">Staff Sign In</a>
+            <x-theme-toggle />
         </div>
     </div>
 

@@ -36,7 +36,7 @@
                         <td>
                             <?php if($product->image): ?>
                                 <!-- ✅ FIXED STORAGE URL (Handles database values gracefully) -->
-                                <img src="<?php echo e(asset('storage/' . $product->image)); ?>" 
+                                <img loading="lazy" decoding="async" src="<?php echo e(asset('storage/' . $product->image)); ?>"
                                      alt="<?php echo e($product->name); ?>" 
                                      width="50" height="50" class="rounded border" style="object-fit: cover;">
                             <?php else: ?>
@@ -89,4 +89,5 @@
     </div>
 </div>
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('admin.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\USER\amic_farm\resources\views/admin/products/index.blade.php ENDPATH**/ ?>

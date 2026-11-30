@@ -7,6 +7,8 @@
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v=2" rel="stylesheet">
+    <script src="{{ asset('js/theme.js') }}?v=2"></script>
 
     <style>
         body, html {
@@ -105,6 +107,8 @@
     </style>
 </head>
 <body>
+
+<div class="global-theme-control"><x-theme-toggle /></div>
 
 <div class="auth-card shadow-lg">
 

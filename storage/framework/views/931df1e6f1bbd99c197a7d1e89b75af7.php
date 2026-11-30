@@ -87,7 +87,7 @@
                                     }
                                 ?>
 
-                                <img src="<?php echo e(Storage::disk('public')->url($finalPath)); ?>"
+                                <img loading="lazy" decoding="async" src="<?php echo e(Storage::disk('public')->url($finalPath)); ?>"
                                      alt="Vaccination"
                                      width="50"
                                      height="50"
@@ -148,4 +148,5 @@
 }
 </style>
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('admin.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\USER\amic_farm\resources\views/admin/vaccinations/index.blade.php ENDPATH**/ ?>

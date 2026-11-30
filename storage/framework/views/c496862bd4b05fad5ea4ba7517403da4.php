@@ -17,6 +17,7 @@
            class="btn btn-sm <?php echo e($statusFilter === 'pending' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark'); ?>">
             Pending Payment
         </a>
+        <a href="<?php echo e(route('admin.orders.index', ['status' => 'pending_confirmation'])); ?>" class="btn btn-sm <?php echo e($statusFilter === 'pending_confirmation' ? 'btn-info' : 'btn-outline-info'); ?>">Cash Awaiting Confirmation</a>
         <a href="<?php echo e(route('admin.orders.index', ['status' => 'completed'])); ?>" 
            class="btn btn-sm <?php echo e($statusFilter === 'completed' ? 'btn-success' : 'btn-outline-success'); ?>">
             Paid (M-Pesa)
@@ -39,7 +40,7 @@
                         <th class="ps-3">ID</th>
                         <th>Customer</th>
                         <th>Phone</th>
-                        <th>Product</th>
+                        <th>Products / Payment</th>
                         <th class="text-center">Qty</th>
                         <th>Total Amount</th>
                         <th>Status</th>
@@ -53,10 +54,14 @@
                         <td><?php echo e($order->customer_name); ?></td>
                         <td><code><?php echo e($order->phone); ?></code></td>
                         <td>
-                            <?php if($order->product): ?>
+                            <?php if($order->items->isNotEmpty()): ?>
+                                <div class="fw-semibold"><?php echo e($order->items->pluck('product_name')->join(', ')); ?></div>
+                                <small class="text-muted"><?php echo e(strtoupper($order->payment_method ?? 'legacy')); ?> · Code <?php echo e($order->tracking_code ?? '—'); ?></small>
+                                <?php if($order->mpesa_receipt_number): ?><small class="text-muted d-block">Receipt: <?php echo e($order->mpesa_receipt_number); ?></small><?php endif; ?>
+                            <?php elseif($order->product): ?>
                                 <div class="d-flex align-items-center">
                                     <?php if($order->product->image): ?>
-                                        <img src="<?php echo e(asset('storage/' . $order->product->image)); ?>" 
+                                        <img loading="lazy" decoding="async" src="<?php echo e(asset('storage/' . $order->product->image)); ?>"
                                              alt="<?php echo e($order->product->name); ?>" 
                                              width="40" height="40" class="rounded me-2 border style-cover">
                                     <?php endif; ?>
@@ -74,14 +79,18 @@
                         <td class="text-center"><?php echo e($order->quantity ?? 1); ?></td>
                         <td class="fw-bold text-success">KES <?php echo e(number_format($order->total_amount, 2)); ?></td>
                         <td>
-                            <?php if($order->status == 'pending'): ?>
-                                <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill">Pending Payment</span>
+                            <?php if($order->status == 'pending_confirmation'): ?>
+                                <span class="badge bg-info text-dark rounded-pill">Cash: Awaiting Confirmation</span>
+                            <?php elseif($order->status == 'pending'): ?>
+                                <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill">Awaiting M-Pesa</span>
                             <?php elseif($order->status == 'completed'): ?>
                                 <span class="badge bg-success px-2.5 py-1.5 rounded-pill">Paid via M-Pesa</span>
                             <?php elseif($order->status == 'delivered'): ?>
                                 <span class="badge bg-primary px-2.5 py-1.5 rounded-pill">Delivered</span>
-                            <?php else: ?>
+                            <?php elseif($order->status == 'failed'): ?>
                                 <span class="badge bg-danger px-2.5 py-1.5 rounded-pill">Failed</span>
+                            <?php else: ?>
+                                <span class="badge bg-secondary rounded-pill"><?php echo e(ucfirst(str_replace('_', ' ', $order->status))); ?></span>
                             <?php endif; ?>
                         </td>
                         <td class="text-end pe-3">
@@ -90,8 +99,16 @@
                                     View
                                 </a>
 
-                                <!-- Allow markings if order is paid ('completed') or pending -->
-                                <?php if(in_array($order->status, ['pending', 'completed'])): ?>
+                                <?php if($order->status === 'pending_confirmation'): ?>
+                                    <form action="<?php echo e(route('admin.orders.update', $order)); ?>" method="POST" class="d-inline">
+                                        <?php echo csrf_field(); ?> <?php echo method_field('PUT'); ?>
+                                        <input type="hidden" name="status" value="completed">
+                                        <button class="btn btn-success btn-sm fw-medium">Confirm Cash</button>
+                                    </form>
+                                <?php endif; ?>
+
+                                <!-- Only paid orders can be marked as delivered. -->
+                                <?php if($order->status === 'completed'): ?>
                                     <form action="<?php echo e(route('admin.orders.update', $order)); ?>" method="POST" class="d-inline">
                                         <?php echo csrf_field(); ?>
                                         <?php echo method_field('PUT'); ?>
@@ -129,4 +146,5 @@
     .style-cover { object-fit: cover; }
 </style>
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('admin.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\USER\amic_farm\resources\views/admin/orders/index.blade.php ENDPATH**/ ?>

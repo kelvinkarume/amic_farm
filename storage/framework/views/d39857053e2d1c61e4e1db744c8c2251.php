@@ -7,6 +7,8 @@
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?php echo e(asset('css/theme.css')); ?>?v=2" rel="stylesheet">
+    <script src="<?php echo e(asset('js/theme.js')); ?>?v=2"></script>
 
     <style>
         body, html {
@@ -106,6 +108,27 @@
 </head>
 <body>
 
+<div class="global-theme-control"><?php if (isset($component)) { $__componentOriginal2090438866f3dcdb76cd8b070bcc302d = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal2090438866f3dcdb76cd8b070bcc302d = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-toggle','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-toggle'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal2090438866f3dcdb76cd8b070bcc302d)): ?>
+<?php $attributes = $__attributesOriginal2090438866f3dcdb76cd8b070bcc302d; ?>
+<?php unset($__attributesOriginal2090438866f3dcdb76cd8b070bcc302d); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal2090438866f3dcdb76cd8b070bcc302d)): ?>
+<?php $component = $__componentOriginal2090438866f3dcdb76cd8b070bcc302d; ?>
+<?php unset($__componentOriginal2090438866f3dcdb76cd8b070bcc302d); ?>
+<?php endif; ?></div>
+
 <div class="auth-card shadow-lg">
 
     <!-- Logo -->
@@ -121,4 +144,5 @@
 </div>
 
 </body>
-</html><?php /**PATH C:\Users\USER\amic_farm\resources\views/layouts/guest.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH C:\Users\USER\amic_farm\resources\views/layouts/guest.blade.php ENDPATH**/ ?>

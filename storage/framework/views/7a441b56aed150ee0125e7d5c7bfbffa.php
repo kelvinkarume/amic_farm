@@ -46,7 +46,7 @@
                                 <?php if($order->product): ?>
                                     <?php if($order->product->image): ?>
                                         <!-- ✅ FIXED STORAGE URL (Removed the duplicate 'images/' path prefix) -->
-                                        <img src="<?php echo e(asset('storage/' . $order->product->image)); ?>" 
+                                        <img loading="lazy" decoding="async" src="<?php echo e(asset('storage/' . $order->product->image)); ?>"
                                              alt="" width="38" height="38" class="rounded border style-cover me-2">
                                     <?php else: ?>
                                         <!-- Fallback thumbnail icon for missing image entry -->
@@ -90,4 +90,5 @@
 }
 </style>
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('admin.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\USER\amic_farm\resources\views/admin/sales/index.blade.php ENDPATH**/ ?>
