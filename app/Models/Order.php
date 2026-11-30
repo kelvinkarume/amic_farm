@@ -25,11 +25,12 @@ class Order extends Model
         'checkout_request_id',
         'mpesa_receipt_number',
         'stock_reserved',
+        'paid_at',
     ];
 
     protected function casts(): array
     {
-        return ['stock_reserved' => 'boolean'];
+        return ['stock_reserved' => 'boolean', 'paid_at' => 'datetime'];
     }
 
     /**

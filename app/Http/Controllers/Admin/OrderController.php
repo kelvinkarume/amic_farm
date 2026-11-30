@@ -68,7 +68,7 @@ class OrderController extends Controller
                 if ($locked->status !== 'pending_confirmation') {
                     abort(422, 'This order has already been processed.');
                 }
-                $locked->update(['status' => 'completed', 'stock_reserved' => false]);
+                $locked->update(['status' => 'completed', 'stock_reserved' => false, 'paid_at' => now()]);
             });
         } elseif ($data['status'] === 'failed') {
             \Illuminate\Support\Facades\DB::transaction(function () use ($order) {

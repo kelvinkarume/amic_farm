@@ -25,5 +25,6 @@
         const next = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
         try { localStorage.setItem(key, next); } catch (error) { /* Theme still applies for this page. */ }
         apply(next);
+        document.dispatchEvent(new CustomEvent('amic-theme-change', { detail: { theme: next } }));
     });
 })();

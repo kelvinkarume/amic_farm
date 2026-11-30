@@ -129,6 +129,7 @@ class PublicOrderController extends Controller
                 $order->items()->create([
                     'product_id' => $line['product']->id,
                     'product_name' => $line['product']->name,
+                    'product_type' => $line['product']->type,
                     'unit_price' => $line['product']->price,
                     'quantity' => $line['quantity'],
                     'line_total' => $line['lineTotal'],

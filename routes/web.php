@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\VaccinationController as AdminVaccinationController;
 use App\Http\Controllers\Admin\SalesController;
+use App\Http\Controllers\Admin\ExpenseController;
 
 // ------------------------
 // User Controllers
@@ -104,6 +105,10 @@ Route::prefix('admin')
         // Sales page
         Route::get('/sales', [SalesController::class, 'index'])
              ->name('sales.index');
+
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 });
 
 // ------------------------

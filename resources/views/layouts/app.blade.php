@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AMIC Farm</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="{{ asset('css/theme.css') }}?v=2" rel="stylesheet">
-<script src="{{ asset('js/theme.js') }}?v=2"></script>
+<link href="{{ asset('css/theme.css') }}?v=3" rel="stylesheet">
+<script src="{{ asset('js/theme.js') }}?v=3"></script>
 <style>
     body {
         background-color: #f8f9fa;

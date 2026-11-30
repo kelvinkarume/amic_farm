@@ -91,6 +91,7 @@
     <a href="<?php echo e(route('admin.orders.index')); ?>" class="<?php echo e(request()->routeIs('admin.orders.*') ? 'active' : ''); ?>">Orders</a>
     <a href="<?php echo e(route('admin.vaccinations.index')); ?>" class="<?php echo e(request()->routeIs('admin.vaccinations.*') ? 'active' : ''); ?>">Vaccinations</a>
     <a href="<?php echo e(route('admin.sales.index')); ?>" class="<?php echo e(request()->routeIs('admin.sales.*') ? 'active' : ''); ?>">Sales</a>
+    <a href="<?php echo e(route('admin.expenses.index')); ?>" class="<?php echo e(request()->routeIs('admin.expenses.*') ? 'active' : ''); ?>">Expenses</a>
 
     <form method="POST" action="<?php echo e(route('logout')); ?>">
         <?php echo csrf_field(); ?>

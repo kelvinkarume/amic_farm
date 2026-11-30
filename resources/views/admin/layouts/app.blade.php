@@ -6,8 +6,8 @@
     <title>AMIC Farm Admin</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/theme.css') }}?v=2" rel="stylesheet">
-    <script src="{{ asset('js/theme.js') }}?v=2"></script>
+    <link href="{{ asset('css/theme.css') }}?v=3" rel="stylesheet">
+    <script src="{{ asset('js/theme.js') }}?v=3"></script>
 
     <style>
         body { margin: 0; display: flex; min-height: 100vh; }
@@ -72,6 +72,7 @@
     <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">Orders</a>
     <a href="{{ route('admin.vaccinations.index') }}" class="{{ request()->routeIs('admin.vaccinations.*') ? 'active' : '' }}">Vaccinations</a>
     <a href="{{ route('admin.sales.index') }}" class="{{ request()->routeIs('admin.sales.*') ? 'active' : '' }}">Sales</a>
+    <a href="{{ route('admin.expenses.index') }}" class="{{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}">Expenses</a>
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf

@@ -44,7 +44,7 @@ class MpesaCallbackController extends Controller
                 $order = Order::whereKey($order->id)->lockForUpdate()->with('items')->first();
                 if ($order->status !== 'pending') return;
 
-                $order->update(['status' => 'completed', 'mpesa_receipt_number' => $receipt, 'stock_reserved' => false]);
+                $order->update(['status' => 'completed', 'mpesa_receipt_number' => $receipt, 'stock_reserved' => false, 'paid_at' => now()]);
             });
 
             return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Success']);
