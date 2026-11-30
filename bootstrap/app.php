@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             'customer' => CustomerMiddleware::class,
         ]);
+        $middleware->validateCsrfTokens(except: ['mpesa/callback']);
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {

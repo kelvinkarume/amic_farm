@@ -40,6 +40,10 @@ Route::get('/register', [RegisteredUserController::class, 'create'])
     ->middleware('guest')
     ->name('register');
 
+// Server-to-server payment notification; it cannot use browser authentication.
+Route::post('/mpesa/callback', [MpesaCallbackController::class, 'handleCallback'])
+    ->name('mpesa.callback');
+
 // ------------------------
 // CUSTOMER ROUTES
 // ------------------------
@@ -56,14 +60,13 @@ Route::get('/dashboard', function () {
 })->name('dashboard');
 
         // Orders CRUD
-        Route::resource('orders', UserOrderController::class);
+        Route::resource('orders', UserOrderController::class)->only(['index', 'store']);
 
         // Products (view only)
         Route::get('/products', [UserProductController::class, 'index'])
             ->name('products.index');
             Route::get('/vaccinations', [UserVaccinationController::class, 'index'])
             ->name('vaccinations.index');
-            Route::post('/mpesa/callback', [MpesaCallbackController::class, 'handleCallback']);
 });
 
 // ------------------------
@@ -84,7 +87,7 @@ Route::prefix('admin')
         Route::resource('products', AdminProductController::class);
 
         // Orders CRUD
-        Route::resource('orders', AdminOrderController::class);
+        Route::resource('orders', AdminOrderController::class)->only(['index', 'show', 'update', 'destroy']);
 
         // Vaccinations CRUD
         Route::resource('vaccinations', AdminVaccinationController::class);

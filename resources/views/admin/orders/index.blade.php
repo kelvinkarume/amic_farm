@@ -92,8 +92,8 @@
                                     View
                                 </a>
 
-                                <!-- Allow markings if order is paid ('completed') or pending -->
-                                @if(in_array($order->status, ['pending', 'completed']))
+                                <!-- Only paid orders can be marked as delivered. -->
+                                @if($order->status === 'completed')
                                     <form action="{{ route('admin.orders.update', $order) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('PUT')

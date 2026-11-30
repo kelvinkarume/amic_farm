@@ -17,7 +17,14 @@ class MpesaService
     public function __construct()
     {
         // We'll load these from config/env shortly
-        $this->baseUrl = config('services.mpesa.base_url', 'https://sandbox.safaricom.co.ke');
+        $this->baseUrl = rtrim(
+            config('services.mpesa.base_url') ?: (
+                app()->environment('production')
+                    ? 'https://api.safaricom.co.ke'
+                    : 'https://sandbox.safaricom.co.ke'
+            ),
+            '/'
+        );
         $this->consumerKey = config('services.mpesa.consumer_key');
         $this->consumerSecret = config('services.mpesa.consumer_secret');
         $this->businessShortCode = config('services.mpesa.shortcode');
@@ -30,16 +37,21 @@ class MpesaService
      */
     public function getAccessToken()
     {
-        $url = $this->baseUrl . '/oauth/v1/generate?grant_type=client_credentials';
-        
-        $response = Http::withBasicAuth($this->consumerKey, $this->consumerSecret)->get($url);
-
-        if ($response->failed()) {
-            Log::error('Mpesa Access Token Generation Failed: ' . $response->body());
+        if (!$this->consumerKey || !$this->consumerSecret) {
+            Log::error('M-Pesa credentials are not configured.');
             return null;
         }
 
-        return $response->json()['access_token'];
+        $url = $this->baseUrl . '/oauth/v1/generate?grant_type=client_credentials';
+
+        $response = Http::timeout(15)->withBasicAuth($this->consumerKey, $this->consumerSecret)->get($url);
+
+        if ($response->failed()) {
+            Log::error('M-Pesa access token request failed.', ['status' => $response->status()]);
+            return null;
+        }
+
+        return $response->json('access_token');
     }
 
     /**
@@ -53,21 +65,32 @@ class MpesaService
         return false;
     }
 
-    // 1. Clean up the phone number format
-    $phone = str_replace([' ', '-', '+'], '', $phone);
+    if (!$this->businessShortCode || !$this->passkey || !$this->callbackUrl) {
+        Log::error('M-Pesa STK Push settings are incomplete.');
+        return false;
+    }
+
+    if (app()->environment('production') &&
+        (str_contains($this->baseUrl, 'sandbox') || !str_starts_with($this->callbackUrl, 'https://'))) {
+        Log::error('Production M-Pesa requires the live API and an HTTPS callback URL.');
+        return false;
+    }
+
+    // Clean and normalize Kenyan mobile numbers before sending them to Safaricom.
+    $phone = preg_replace('/[\s+()-]/', '', $phone);
 
     // Convert 07... or 01... to 2547... or 2541...
     if (str_starts_with($phone, '0')) {
         $phone = '254' . substr($phone, 1);
     } 
     // If it starts with 7 or 1 directly (e.g. 712345678), prepend 254
-    elseif (str_starts_with($phone, '7') || str_starts_with($phone, '1')) {
+    elseif (preg_match('/^[17]/', $phone)) {
         $phone = '254' . $phone;
     }
 
     // Final sanity check: M-Pesa phone numbers must be exactly 12 characters (e.g., 254712345678)
-    if (strlen($phone) !== 12) {
-        \Log::error('Mpesa STK Push aborted: Cleaned phone number is not 12 digits: ' . $phone);
+    if (!preg_match('/^254[17]\d{8}$/', $phone)) {
+        Log::warning('M-Pesa STK Push rejected an invalid phone number.');
         return false;
     }
 
@@ -91,14 +114,12 @@ class MpesaService
         'TransactionDesc'   => substr($description, 0, 20)
     ];
 
-    \Log::info('Sending STK Push payload: ', $body);
-
-    $response = Http::withToken($accessToken)
+    $response = Http::timeout(20)->withToken($accessToken)
                     ->acceptJson()
                     ->post($url, $body);
 
     if ($response->failed()) {
-        \Log::error('Mpesa STK Push API Failed response: ' . $response->body());
+        Log::error('M-Pesa STK Push request failed.', ['status' => $response->status()]);
         return false;
     }
 

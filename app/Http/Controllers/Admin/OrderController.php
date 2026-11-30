@@ -48,13 +48,17 @@ class OrderController extends Controller
      */
     public function update(Request $request, Order $order)
     {
-        $request->validate([
-            'status' => 'required|string|in:pending,completed,failed,delivered',
+        $data = $request->validate([
+            'status' => 'required|string|in:failed,delivered',
         ]);
 
-        $order->update([
-            'status' => $request->status
-        ]);
+        if ($data['status'] === 'delivered' && $order->status !== 'completed') {
+            return back()->withErrors([
+                'status' => 'Only paid orders can be marked as delivered.',
+            ]);
+        }
+
+        $order->update(['status' => $data['status']]);
 
         return redirect()->route('admin.orders.index')
                          ->with('success', 'Order status updated successfully');
